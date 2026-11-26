@@ -1,0 +1,13 @@
+# Exact versions this project was developed and tested with (Python 3.11 on Windows).
+# Newer releases of these libraries may behave differently (PyMuPDF's table detection in particular).
+pymupdf==2.2
+flask==3.1.3
+python-dotenv==1.2.4
+pinecone==10.3.0
+rank-bm25==0.2.2
+tiktoken==0.14.0
+openai==3.59.0
+google-genai==3.6.1
+anthropic==2.14.0
+# Free local HuggingFace embeddings (EMBEDDING_BACKEND=local); pulls PyTorch, ~1 GB
+sentence-transformers==6.3.0

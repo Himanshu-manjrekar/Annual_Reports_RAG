@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Annual Report Q&amp;A</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <a href="{{ url_for('index') }}" class="brand">Annual Report Q&amp;A</a>
+  <span class="badge">LLM: {{ provider }}</span>
+  <span class="badge">Embeddings: {{ embedding }}</span>
+</header>
+<main>
+  {% for e in startup_errors %}<div class="alert">{{ e }}</div>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

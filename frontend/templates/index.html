@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Ask questions about an annual report</h1>
+{% if error %}<div class="alert">{{ error }}</div>{% endif %}
+
+<form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data" id="upform">
+  <label class="dropzone" id="drop">
+    <input type="file" name="pdf" id="pdfinput" accept="application/pdf" required>
+    <strong>Drop an annual report PDF here</strong>
+    <span>or click to choose a file</span>
+    <span class="muted" id="fname">The PDF is read locally. Only the extracted text is sent to the models.</span>
+  </label>
+</form>
+
+{% if docs %}
+<h2>Previously uploaded</h2>
+<table class="plain">
+{% for d in docs %}
+  <tr>
+    <td><a href="{{ url_for('document', doc_id=d.doc_id) }}">{{ d.filename }}</a></td>
+    <td>{{ d.page_count }} pages</td>
+    <td><span class="status {{ d.status }}">{{ d.status }}</span></td>
+  </tr>
+{% endfor %}
+</table>
+{% endif %}
+
+<script>
+  (function () {
+    var drop = document.getElementById("drop"), input = document.getElementById("pdfinput"),
+        form = document.getElementById("upform"), name = document.getElementById("fname");
+    function go() {
+      if (!input.files.length) return;
+      name.textContent = "Uploading " + input.files[0].name + " …";
+      form.submit();
+    }
+    input.addEventListener("change", go);
+    ["dragenter", "dragover"].forEach(function (e) {
+      drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add("over"); });
+    });
+    ["dragleave", "drop"].forEach(function (e) {
+      drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.remove("over"); });
+    });
+    drop.addEventListener("drop", function (ev) {
+      if (ev.dataTransfer.files.length) { input.files = ev.dataTransfer.files; go(); }
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ doc.filename }}</h1>
+<p class="muted">{{ doc.page_count }} pages &middot; id {{ doc.doc_id }} &middot; <span class="status {{ doc.status }}">{{ doc.status }}</span></p>
+
+{% if doc.status == 'failed' %}
+  <div class="alert">{{ doc.error }}</div>
+  <form method="post" action="{{ url_for('reindex', doc_id=doc.doc_id) }}"><button>Try again</button></form>
+{% elif doc.status != 'ready' %}
+  <div class="card" id="progress" data-url="{{ url_for('status', doc_id=doc.doc_id) }}">
+    <div><strong id="stage">Starting…</strong></div>
+    <div class="bar"><div id="barfill"></div></div>
+    <div id="counts" class="muted"></div>
+  </div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+{% else %}
+  {% if doc.stats.low_text_pages %}
+    <div class="warn">{{ doc.stats.low_text_pages|length }} page(s) have no extractable text (likely scanned or image-only),
+      so their content cannot be searched: {{ doc.stats.low_text_pages[:30]|join(', ') }}{% if doc.stats.low_text_pages|length > 30 %} …{% endif %}</div>
+  {% endif %}
+  {% if doc.stats.skipped_pages %}
+    <div class="warn">{{ doc.stats.skipped_pages|length }} page(s) could not be read and were left out:
+      {{ doc.stats.skipped_pages[:30]|join(', ') }}</div>
+  {% endif %}
+  {% if doc.stats.statement_pages_without_table %}
+    <div class="warn">Possible financial statement pages where no table could be rebuilt:
+      {{ doc.stats.statement_pages_without_table[:30]|join(', ') }}</div>
+  {% endif %}
+  <p class="muted">{{ doc.stats.tables }} tables, {{ doc.stats.chunks }} chunks ({{ doc.stats.table_chunks }} table chunks) indexed.</p>
+
+  <form method="post" class="card">
+    <textarea name="question" rows="3" placeholder="Ask a question about this report…" required>{{ question }}</textarea>
+    <div class="row">
+      <button type="submit">Ask</button>
+      <label class="muted">LLM provider
+        <select name="provider">
+          {% for o in provider_options %}
+            <option value="{{ o.name }}" {{ 'selected' if o.name == chosen_provider else '' }}>{{ o.label }} / {{ o.model }}{{ '' if o.has_key else ' (no API key in .env)' }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+  </form>
+
+  {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+
+  {% if result %}
+  <section class="card answer {{ 'found' if result.found else 'nf' }}">
+    <h2>Answer</h2>
+    <p class="answer-text">{{ result.answer }}</p>
+    <p class="muted">{{ result.provider }} / {{ result.model }}{% if result.timings.total_s is defined %} &middot; {{ result.timings.total_s }}s{% endif %}</p>
+  </section>
+
+  {% if result.citations %}
+  <section class="card">
+    <h2>Citations</h2>
+    {% for c in result.citations %}
+      <div class="cite">
+        <div class="cite-head"><strong>Page {{ c.page }}</strong> &middot; {{ c.section }}
+          {% if c.scope and c.scope != 'none' %}&middot; {{ c.scope }}{% endif %} &middot; <span class="muted">{{ c.chunk_id }}</span></div>
+        <div class="excerpt">{{ c.excerpt_html|safe }}</div>
+      </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if result.notes or result.reason %}
+  <div class="warn">
+    {% if result.reason %}<div>{{ result.reason }}</div>{% endif %}
+    {% for n in result.notes %}<div>{{ n }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <details class="card">
+    <summary>Retrieved context and audit info</summary>
+    <p class="muted">Best dense similarity {{ result.best_dense }} &middot; best BM25 {{ result.best_bm25 }}
+      &middot; gate {{ 'passed' if result.gate_passed else 'failed' }}</p>
+    <table class="plain small">
+      <tr><th>chunk</th><th>dense</th><th>bm25</th><th>rrf</th><th>in context</th></tr>
+      {% for r in result.retrieved %}
+      <tr><td>{{ r.chunk_id }}</td><td>{{ r.dense }}</td><td>{{ r.bm25 }}</td><td>{{ r.rrf }}</td>
+          <td>{{ 'yes' if r.chunk_id in result.context_chunks else 'no' }}</td></tr>
+      {% endfor %}
+    </table>
+    {% if result.rejected %}
+      <h3>Rejected citations</h3>
+      {% for c in result.rejected %}
+        <div class="cite rejected"><strong>{{ c.chunk_id }}</strong> p.{{ c.page }}: {{ c.reason }}<pre>{{ c.excerpt }}</pre></div>
+      {% endfor %}
+    {% endif %}
+    {% if result.model_answer_raw is defined and result.model_answer_raw != result.answer %}
+      <h3>Model's raw answer (not shown as the answer)</h3><pre>{{ result.model_answer_raw }}</pre>
+    {% endif %}
+  </details>
+  {% endif %}
+
+  {% if history %}
+  <h2>History</h2>
+  <ul class="history">
+    {% for h in history %}
+      <li><strong>{{ h.question }}</strong><br><span class="muted">{{ h.result.answer[:200] }}{% if h.result.answer|length > 200 %}…{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+{% endif %}
+{% endblock %}
