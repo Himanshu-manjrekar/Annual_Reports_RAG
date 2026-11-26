@@ -188,8 +188,9 @@ Open **http://127.0.0.1:8000** in your browser (or the port you set in `APP_PORT
 2. **Wait for indexing.** A 100-page report takes a few minutes; long, table-heavy reports take longer. You can keep the
    page open or come back later.
 3. **Ask a question.** Type it in the box. Choose the **LLM provider** in the dropdown next to the *Ask* button
-   (OpenAI, Anthropic (Claude) or Google (Gemini)); the question runs on the one selected. A provider with no key in
-   `.env` is marked "(no API key in .env)" and shows a clear message if chosen.
+   (OpenAI, Anthropic (Claude) or Google (Gemini)); the question runs on the one selected. The model name next to each
+   provider is the one from your `.env` (`OPENAI_MODEL`, `ANTHROPIC_MODEL`, `GEMINI_MODEL`) or, if you left it empty, the
+   built-in default. Choosing a provider whose key is not in `.env` shows a clear message.
 4. **Read the answer.** You get the answer (with value, units, year and whether it is standalone or consolidated), the
    citations (page, section and exact excerpt), and a collapsible audit panel with the retrieved chunks, their scores and
    any rejected citations.

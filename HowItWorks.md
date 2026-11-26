@@ -276,7 +276,7 @@ flowchart LR
   Each adapter turns that into its own SDK call and maps provider errors to a small set of kinds
   (auth, rate limit, bad request, unavailable) that the page shows in plain language.
 - The dropdown lists OpenAI, Anthropic (Claude) and Google (Gemini); each question runs on the provider selected there.
-  Selecting a provider with no API key in `.env` gives a clear message. `LLM_PROVIDER` only sets the default.
+  Each entry shows the model from `.env` (or the built-in default). Selecting a provider with no API key in `.env` gives a clear message. `LLM_PROVIDER` only sets the default.
 - **Connections.** Each adapter uses its provider's official SDK over HTTPS. By default it talks to the official
   address and needs only the API key; an optional `OPENAI_BASE_URL`, `ANTHROPIC_BASE_URL` or `GEMINI_BASE_URL`
   redirects one provider to a proxy or gateway.

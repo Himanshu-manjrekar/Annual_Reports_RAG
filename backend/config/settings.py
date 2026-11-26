@@ -12,7 +12,7 @@ LABELS = {"openai": "OpenAI", "anthropic": "Anthropic (Claude)", "gemini": "Goog
 KEY_NAMES = {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY",
              "vllm": "VLLM_BASE_URL and VLLM_API_KEY"}
 # fallback model names; set OPENAI_MODEL / ANTHROPIC_MODEL / GEMINI_MODEL in .env if one is rejected
-DEFAULT_MODELS = {"openai": "gpt-5.6", "anthropic": "claude-sonnet-5-5", "gemini": "gemini-3.8-flash"}
+DEFAULT_MODELS = {"openai": "gpt-5.6", "anthropic": "claude-sonnet-5-5", "gemini": "gemini-3.5-flash-lite"}
 EMBEDDING_BACKENDS = ("vllm", "local")
 
 
@@ -87,7 +87,7 @@ class Settings:
     question_max_chars: int = 2000
 
     def model_for(self, provider):
-        return self.models.get(provider) or (self.llm_model if provider == self.llm_provider else "") \
+        return self.models.get(provider) or (self.llm_model if provider == "vllm" else "") \
             or DEFAULT_MODELS.get(provider, "")
 
     def has_key(self, provider):

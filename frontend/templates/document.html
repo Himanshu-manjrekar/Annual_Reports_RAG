@@ -35,7 +35,7 @@
       <label class="muted">LLM provider
         <select name="provider">
           {% for o in provider_options %}
-            <option value="{{ o.name }}" {{ 'selected' if o.name == chosen_provider else '' }}>{{ o.label }} / {{ o.model }}{{ '' if o.has_key else ' (no API key in .env)' }}</option>
+            <option value="{{ o.name }}" {{ 'selected' if o.name == chosen_provider else '' }}>{{ o.label }} / {{ o.model }}</option>
           {% endfor %}
         </select>
       </label>
